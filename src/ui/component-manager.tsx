@@ -22,11 +22,13 @@ export function ComponentManager() {
   return (
     <>
       <Sheet>
-        <SheetTrigger>
-          <Button variant="outline" size="sm">
-            Components ({components.length})
-          </Button>
-        </SheetTrigger>
+        <SheetTrigger
+          render={
+            <Button variant="outline" size="sm">
+              Components ({components.length})
+            </Button>
+          }
+        />
         <SheetContent side="left" className="w-80">
           <SheetHeader>
             <SheetTitle>My Components</SheetTitle>

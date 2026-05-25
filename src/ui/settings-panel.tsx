@@ -36,11 +36,13 @@ export function SettingsPanel() {
 
   return (
     <Sheet>
-      <SheetTrigger>
-        <Button variant="ghost" size="sm">
-          Settings
-        </Button>
-      </SheetTrigger>
+      <SheetTrigger
+        render={
+          <Button variant="ghost" size="sm">
+            Settings
+          </Button>
+        }
+      />
       <SheetContent side="right" className="w-80">
         <SheetHeader>
           <SheetTitle>Settings</SheetTitle>
