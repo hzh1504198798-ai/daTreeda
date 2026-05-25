@@ -89,7 +89,7 @@ export class EventBus {
   }
 
   /** Remove subscriptions for a specific component ID pattern. */
-  clearComponent(componentId: string): void {
+  clearComponent(): void {
     // No-op here — subscriptions are managed by component lifecycle via clearPattern.
     // Kept for API compatibility.
   }

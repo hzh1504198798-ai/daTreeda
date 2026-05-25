@@ -1,6 +1,5 @@
 import type { PipelineInput, PipelineOutput, ComponentDefinition } from '@/core/types';
 import { ModelRouter } from '@/ai/model-router';
-import { ContextOrchestrator } from '@/ai/context-orchestrator';
 import { buildSystemPrompt, buildUserPrompt } from './prompt-template';
 import { extractCode } from './code-extractor';
 import { validateCode } from './code-validator';
@@ -8,7 +7,6 @@ import { adaptForSandbox } from './sandbox-adapter';
 import { generateId } from '@/lib/uuid';
 
 const modelRouter = new ModelRouter();
-const contextOrchestrator = new ContextOrchestrator();
 
 /**
  * Full pipeline: user prompt → LLM → extract → validate → adapt → Sandpack files.

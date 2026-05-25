@@ -3,6 +3,7 @@
 
 import React, { useCallback } from 'react';
 import GridLayout from 'react-grid-layout';
+import type { Layout } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import { useStore } from '@/core/store';
@@ -26,7 +27,7 @@ export function Dashboard() {
     }));
 
   const handleLayoutChange = useCallback(
-    (newLayout: any[]) => {
+    (newLayout: Layout[]) => {
       for (const item of newLayout) {
         updateComponentPosition(item.i, {
           x: item.x,

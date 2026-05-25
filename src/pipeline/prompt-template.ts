@@ -4,11 +4,6 @@ interface PromptInput {
   existingEvents: string[];
 }
 
-interface PromptOutput {
-  systemPrompt: string;
-  userPrompt: string;
-}
-
 const SYSTEM_TEMPLATE = `You are an expert React developer. Generate a complete, self-contained React component.
 
 RULES:

@@ -84,7 +84,7 @@ export interface PipelineInput {
 export interface PipelineOutput {
   success: boolean;
   code?: string;
-  files?: Record<string, string>; // Sandpack files
+  files?: Record<string, { code: string; hidden?: boolean; active?: boolean }>; // Sandpack files
   error?: string;
   errorStage?: 'extraction' | 'validation' | 'adaptation';
 }

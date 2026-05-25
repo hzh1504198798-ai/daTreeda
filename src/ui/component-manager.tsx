@@ -22,7 +22,7 @@ export function ComponentManager() {
   return (
     <>
       <Sheet>
-        <SheetTrigger asChild>
+        <SheetTrigger>
           <Button variant="outline" size="sm">
             Components ({components.length})
           </Button>

@@ -22,34 +22,34 @@ export function SandboxRuntime({ component }: SandboxRuntimeProps) {
   // Listen for messages from sandbox
   const handleMessage = useCallback(
     async (e: MessageEvent) => {
-      let data: any;
+      let data: Record<string, unknown>;
       try {
         data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
       } catch {
         return;
       }
 
-      if (!data?.type?.startsWith('DADA_')) return;
+      if (typeof data?.type !== 'string' || !(data.type as string).startsWith('DADA_')) return;
 
       switch (data.type) {
         case 'DADA_BUS_EMIT': {
-          bus.emit(data.name, data.payload, data.componentId);
+          bus.emit(data.name as string, data.payload, data.componentId as string);
           const store = useStore.getState();
           store.addEventLogEntry({
-            id: data.componentId + '_' + Date.now(),
-            eventName: data.name,
-            sourceComponentId: data.componentId,
+            id: (data.componentId as string) + '_' + Date.now(),
+            eventName: data.name as string,
+            sourceComponentId: data.componentId as string,
             payload: data.payload,
             timestamp: Date.now(),
           });
           break;
         }
         case 'DADA_STORAGE_SET': {
-          await storage.setData(data.componentId, data.key, data.value);
+          await storage.setData(data.componentId as string, data.key as string, data.value);
           break;
         }
         case 'DADA_STORAGE_GET': {
-          const record = await storage.getData(data.componentId, data.key);
+          const record = await storage.getData(data.componentId as string, data.key as string);
           // Send result back to sandbox
           document.querySelectorAll('iframe').forEach((iframe) => {
             try {
@@ -62,7 +62,9 @@ export function SandboxRuntime({ component }: SandboxRuntimeProps) {
                 }),
                 '*'
               );
-            } catch {}
+            } catch {
+              // ignore
+            }
           });
           break;
         }

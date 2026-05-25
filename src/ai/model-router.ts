@@ -1,7 +1,7 @@
 import { createOpenAI } from '@ai-sdk/openai';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { generateText, type LanguageModel } from 'ai';
-import type { ModelConfig, ModelProvider } from '@/core/types';
+import type { ModelConfig } from '@/core/types';
 
 export class ModelRouter {
   /**
@@ -18,7 +18,7 @@ export class ModelRouter {
       model,
       system: systemPrompt,
       prompt: userPrompt,
-      maxTokens: 4096,
+      maxOutputTokens: 4096,
       temperature: 0.3,
     });
     return result.text;

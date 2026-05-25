@@ -36,7 +36,7 @@ export function SettingsPanel() {
 
   return (
     <Sheet>
-      <SheetTrigger asChild>
+      <SheetTrigger>
         <Button variant="ghost" size="sm">
           Settings
         </Button>
