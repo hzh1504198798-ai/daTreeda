@@ -6,7 +6,7 @@ import {
   SandpackPreview,
 } from '@codesandbox/sandpack-react';
 import type { ComponentDefinition } from '@/core/types';
-import { generateBusShim, generateStorageShim } from './shims';
+import { generateBusShim, generateStorageShim, generateDataShim } from './shims';
 import { useStore } from '@/core/store';
 
 interface SandboxRuntimeProps {
@@ -66,6 +66,54 @@ export function SandboxRuntime({ component }: SandboxRuntimeProps) {
               // ignore
             }
           });
+          break;
+        }
+        case 'DADA_DATA_FETCH': {
+          const fetchPath = data.path as string;
+          const fetchMethod = (data.method as string) || 'GET';
+          const fetchBody = data.body;
+          const fetchRequestId = data.requestId as string;
+
+          try {
+            const url = `/api/data/${fetchPath.replace(/^\//, '')}`;
+            const fetchOptions: RequestInit = {
+              method: fetchMethod,
+              headers: { 'Content-Type': 'application/json' },
+            };
+            if (fetchMethod === 'POST' && fetchBody) {
+              fetchOptions.body = JSON.stringify(fetchBody);
+            }
+            const res = await fetch(url, fetchOptions);
+            const json = await res.json();
+            document.querySelectorAll('iframe').forEach((iframe) => {
+              try {
+                iframe.contentWindow?.postMessage(
+                  JSON.stringify({
+                    type: 'DADA_DATA_RESULT',
+                    requestId: fetchRequestId,
+                    success: json.success ?? true,
+                    data: json.data ?? json,
+                    error: json.error,
+                  }),
+                  '*'
+                );
+              } catch {}
+            });
+          } catch (err) {
+            document.querySelectorAll('iframe').forEach((iframe) => {
+              try {
+                iframe.contentWindow?.postMessage(
+                  JSON.stringify({
+                    type: 'DADA_DATA_RESULT',
+                    requestId: fetchRequestId,
+                    success: false,
+                    error: err instanceof Error ? err.message : String(err),
+                  }),
+                  '*'
+                );
+              } catch {}
+            });
+          }
           break;
         }
       }
@@ -135,6 +183,7 @@ export function SandboxRuntime({ component }: SandboxRuntimeProps) {
 function buildFiles(comp: ComponentDefinition): Record<string, { code: string }> {
   const busShim = generateBusShim(comp.id);
   const storageShim = generateStorageShim(comp.id);
+  const dataShim = generateDataShim(comp.id);
 
   return {
     '/App.jsx': {
@@ -142,6 +191,7 @@ function buildFiles(comp: ComponentDefinition): Record<string, { code: string }>
 import React from 'react';
 import bus from './bus-shim';
 import storage from './storage-shim';
+import data from './data-shim';
 
 ${comp.code}
 
@@ -149,11 +199,12 @@ export default function Wrapped() {
   if (typeof App === 'undefined') {
     return React.createElement('div', null, 'Error: Component must export a default function named "App"');
   }
-  return React.createElement(App, { bus, storage });
+  return React.createElement(App, { bus, storage, data });
 }
 `.trim(),
     },
     '/bus-shim.js': { code: busShim },
     '/storage-shim.js': { code: storageShim },
+    '/data-shim.js': { code: dataShim },
   };
 }

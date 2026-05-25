@@ -105,3 +105,60 @@ window.addEventListener('message', (e) => {
 export default storage;
 `;
 }
+
+/**
+ * Generate the data proxy shim for a specific component.
+ * Injects a `data` global that lets sandbox code fetch external data via the host proxy.
+ */
+export function generateDataShim(componentId: string): string {
+  return `
+const DATA_COMPONENT_ID = '${componentId}';
+const dataPending = new Map();
+
+const data = {
+  /**
+   * Fetch external data through the host proxy.
+   * @param {string} path - e.g. "/stats/catalog", "/stats/indicators?cid=xxx"
+   * @param {object} [options] - { method: 'GET'|'POST', body: any }
+   */
+  get(path, options) {
+    return new Promise((resolve, reject) => {
+      const requestId = 'data_' + Math.random().toString(36).slice(2) + '_' + Date.now();
+      dataPending.set(requestId, { resolve, reject });
+      window.parent.postMessage(JSON.stringify({
+        type: 'DADA_DATA_FETCH',
+        componentId: DATA_COMPONENT_ID,
+        path,
+        method: options?.method || 'GET',
+        body: options?.body || null,
+        requestId,
+      }), '*');
+    });
+  },
+
+  /** Convenience: POST JSON body */
+  post(path, body) {
+    return data.get(path, { method: 'POST', body });
+  },
+};
+
+window.addEventListener('message', (e) => {
+  try {
+    const msg = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+    if (msg?.type === 'DADA_DATA_RESULT') {
+      const pending = dataPending.get(msg.requestId);
+      if (pending) {
+        dataPending.delete(msg.requestId);
+        if (msg.success) {
+          pending.resolve(msg.data);
+        } else {
+          pending.reject(new Error(msg.error || 'Data request failed'));
+        }
+      }
+    }
+  } catch {}
+});
+
+export default data;
+`;
+}

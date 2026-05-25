@@ -14,6 +14,10 @@ RULES:
   * bus.emit(name, payload) — emit event
   * bus.on(name, handler) — subscribe to event; handler gets { name, payload, sourceComponentId, timestamp }
   * storage.set(key, value) and storage.get(key) — persist data (returns Promise for get)
+  * data.get(path) — fetch external data through host proxy (returns Promise)
+  * data.post(path, body) — POST JSON to host proxy (returns Promise)
+  * Data paths: "/stats/catalog" (NBS catalog tree), "/stats/indicators?cid=xxx", "/stats/search?keyword=xxx"
+  * Data POST: "/stats/query" with body { cid, year } returns statistical data points
 - Event naming: "domain:action" (e.g. "study:topic-selected")
 - Do NOT use: fetch(), XMLHttpRequest, localStorage, IndexedDB, eval(), new Function()
 - Do NOT import from Node.js modules (fs, path, child_process, etc.)
